@@ -2,20 +2,25 @@
   "name": "atvhelder-25-09",
   "version": "1.0.0",
   "description": "alteração minha tuffss",
-  "main": "src/server.js",
+  "main": "index.js",
   "scripts": {
-    "start": "node src/server.js",
-    "test": "node --test",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f mongodb"
+  "start": "node src/server.js",
+  "test": "node --test"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tiago12345-ultra/AtvHelder-25-09.git"
   },
+  "keywords": [],
+  "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Tiago12345-ultra/AtvHelder-25-09/issues"
+  },
+  "homepage": "https://github.com/Tiago12345-ultra/AtvHelder-25-09#readme",
   "dependencies": {
     "cors": "^2.8.6",
-    "dotenv": "^16.4.5",
-    "express": "^5.2.1",
-    "mongodb": "^6.10.0"
+    "express": "^5.2.1"
   }
 }
