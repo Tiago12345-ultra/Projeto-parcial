@@ -1,4 +1,5 @@
 const express = require("express");
+const conectarBanco = require("./config/database");
 
 const app = express();
 
@@ -14,6 +15,12 @@ app.get("/", (req, res) => {
   res.json({ mensagem: "API da Biblioteca funcionando!" });
 });
 
-app.listen(3000, () => {
-  console.log("Servidor rodando na porta 3000");
-});
+async function iniciarServidor() {
+  await conectarBanco();
+
+  app.listen(3000, () => {
+    console.log("Servidor rodando na porta 3000");
+  });
+}
+
+iniciarServidor();

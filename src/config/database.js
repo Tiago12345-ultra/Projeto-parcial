@@ -1,16 +1,16 @@
 require("dotenv").config();
 
-const mysql = require("mysql2/promise");
+const mongoose = require("mongoose");
 
-const db = mysql.createPool({
-  host: "localhost",
-  user: "root",
-  password: process.env.DB_PASSWORD,
-  database: "biblioteca",
-  port: 3306,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+async function conectarBanco() {
+  try {
+    const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/biblioteca";
+    await mongoose.connect(uri);
+    console.log("MongoDB conectado com sucesso!");
+  } catch (erro) {
+    console.error("Erro ao conectar ao MongoDB:", erro);
+    process.exit(1);
+  }
+}
 
-module.exports = db;
+module.exports = conectarBanco;

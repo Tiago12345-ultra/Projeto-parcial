@@ -1,8 +1,9 @@
-const db = require("../config/database");
+const mongoose = require("mongoose");
+const Leitor = require("../models/Leitor");
 
 async function listarLeitores(req, res) {
   try {
-    const [leitores] = await db.query("SELECT * FROM leitores");
+    const leitores = await Leitor.find();
     res.json(leitores);
   } catch (erro) {
     console.error(erro);
@@ -20,38 +21,35 @@ async function cadastrarLeitor(req, res) {
       });
     }
 
-    const [resultado] = await db.query(
-      "INSERT INTO leitores (nome, email) VALUES (?, ?)",
-      [nome, email]
-    );
-
-    res.status(201).json({
-      id: resultado.insertId,
-      nome,
-      email
-    });
+    const leitor = await Leitor.create({ nome, email });
+    res.status(201).json(leitor);
   } catch (erro) {
     console.error(erro);
+    if (erro.code === 11000) {
+      return res.status(409).json({ mensagem: "Este email já está cadastrado" });
+    }
+    if (erro.name === "ValidationError") {
+      return res.status(400).json({ mensagem: erro.message });
+    }
     res.status(500).json({ mensagem: "Erro ao cadastrar leitor" });
   }
 }
 
 async function buscarLeitor(req, res) {
   try {
-    const id = Number(req.params.id);
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ mensagem: "ID de leitor inválido" });
+    }
 
-    const [leitores] = await db.query(
-      "SELECT * FROM leitores WHERE id = ?",
-      [id]
-    );
-
-    if (leitores.length === 0) {
+    const leitor = await Leitor.findById(id);
+    if (!leitor) {
       return res.status(404).json({
         mensagem: "Leitor não encontrado"
       });
     }
 
-    res.json(leitores[0]);
+    res.json(leitor);
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ mensagem: "Erro ao buscar leitor" });

@@ -1,8 +1,9 @@
-const db = require("../config/database");
+const mongoose = require("mongoose");
+const Livro = require("../models/Livro");
 
 async function listarLivros(req, res) {
   try {
-    const [livros] = await db.query("SELECT * FROM livros");
+    const livros = await Livro.find();
     res.json(livros);
   } catch (erro) {
     console.error(erro);
@@ -12,18 +13,17 @@ async function listarLivros(req, res) {
 
 async function buscarLivro(req, res) {
   try {
-    const id = Number(req.params.id);
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ mensagem: "ID de livro inválido" });
+    }
 
-    const [livros] = await db.query(
-      "SELECT * FROM livros WHERE id = ?",
-      [id]
-    );
-
-    if (livros.length === 0) {
+    const livro = await Livro.findById(id);
+    if (!livro) {
       return res.status(404).json({ mensagem: "Livro não encontrado" });
     }
 
-    res.json(livros[0]);
+    res.json(livro);
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ mensagem: "Erro ao buscar livro" });
@@ -40,28 +40,25 @@ async function cadastrarLivro(req, res) {
       });
     }
 
-    const [resultado] = await db.query(
-      "INSERT INTO livros (titulo, autor, ano, genero) VALUES (?, ?, ?, ?)",
-      [titulo, autor, ano || null, genero || null]
-    );
-
-    res.status(201).json({
-      id: resultado.insertId,
-      titulo,
-      autor,
-      ano: ano || null,
-      genero: genero || null
-    });
+    const livro = await Livro.create({ titulo, autor, ano, genero });
+    res.status(201).json(livro);
   } catch (erro) {
     console.error(erro);
+    if (erro.name === "ValidationError") {
+      return res.status(400).json({ mensagem: erro.message });
+    }
     res.status(500).json({ mensagem: "Erro ao cadastrar livro" });
   }
 }
 
 async function editarLivro(req, res) {
   try {
-    const id = Number(req.params.id);
+    const { id } = req.params;
     const { titulo, autor, ano, genero } = req.body || {};
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ mensagem: "ID de livro inválido" });
+    }
 
     if (!titulo || !autor) {
       return res.status(400).json({
@@ -69,43 +66,34 @@ async function editarLivro(req, res) {
       });
     }
 
-    const [livros] = await db.query(
-      "SELECT * FROM livros WHERE id = ?",
-      [id]
+    const livro = await Livro.findByIdAndUpdate(
+      id,
+      { titulo, autor, ano, genero },
+      { returnDocument: "after", runValidators: true }
     );
-
-    if (livros.length === 0) {
+    if (!livro) {
       return res.status(404).json({ mensagem: "Livro não encontrado" });
     }
 
-    await db.query(
-      "UPDATE livros SET titulo = ?, autor = ?, ano = ?, genero = ? WHERE id = ?",
-      [titulo, autor, ano || null, genero || null, id]
-    );
-
-    res.json({
-      id,
-      titulo,
-      autor,
-      ano: ano || null,
-      genero: genero || null
-    });
+    res.json(livro);
   } catch (erro) {
     console.error(erro);
+    if (erro.name === "ValidationError") {
+      return res.status(400).json({ mensagem: erro.message });
+    }
     res.status(500).json({ mensagem: "Erro ao editar livro" });
   }
 }
 
 async function excluirLivro(req, res) {
   try {
-    const id = Number(req.params.id);
+    const { id } = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ mensagem: "ID de livro inválido" });
+    }
 
-    const [resultado] = await db.query(
-      "DELETE FROM livros WHERE id = ?",
-      [id]
-    );
-
-    if (resultado.affectedRows === 0) {
+    const livro = await Livro.findByIdAndDelete(id);
+    if (!livro) {
       return res.status(404).json({ mensagem: "Livro não encontrado" });
     }
 
