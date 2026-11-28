@@ -19,6 +19,8 @@
   },
   "homepage": "https://github.com/Tiago12345-ultra/AtvHelder-25-09#readme",
   "dependencies": {
-    "express": "^5.2.1"
+    "dotenv": "^18.0.10",
+    "express": "^5.2.1",
+    "mysql2": "^3.24.6"
   }
 }
