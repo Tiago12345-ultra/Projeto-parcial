@@ -43,10 +43,13 @@ async function cadastrarLivro(req, res) {
     const livro = await Livro.create({ titulo, autor, ano, genero });
     res.status(201).json(livro);
   } catch (erro) {
-    console.error(erro);
+    if (erro.code === 11000) {
+      return res.status(409).json({ mensagem: "Livro duplicado" });
+    }
     if (erro.name === "ValidationError") {
       return res.status(400).json({ mensagem: erro.message });
     }
+    console.error(erro);
     res.status(500).json({ mensagem: "Erro ao cadastrar livro" });
   }
 }
@@ -103,11 +106,48 @@ async function excluirLivro(req, res) {
     res.status(500).json({ mensagem: "Erro ao excluir livro" });
   }
 }
+async function atualizarParcialLivro(req, res) {
+  try {
+    const { id } = req.params;
 
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ mensagem: "ID de livro inválido" });
+    }
+
+    const camposPermitidos = ["titulo", "autor", "ano", "genero"];
+    const dados = {};
+
+    for (const campo of camposPermitidos) {
+      if (req.body && req.body[campo] !== undefined) {
+        dados[campo] = req.body[campo];
+      }
+    }
+
+    if (Object.keys(dados).length === 0) {
+      return res.status(400).json({ mensagem: "Informe ao menos um campo para atualizar" });
+    }
+
+    const livro = await Livro.findByIdAndUpdate(
+      id,
+      { $set: dados },
+      { returnDocument: "after", runValidators: true }
+    );
+
+    if (!livro) {
+      return res.status(404).json({ mensagem: "Livro não encontrado" });
+    }
+
+    res.json(livro);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ mensagem: "Erro ao atualizar livro" });
+  }
+}
 module.exports = {
   listarLivros,
   buscarLivro,
   cadastrarLivro,
   editarLivro,
+  atualizarParcialLivro,
   excluirLivro
 };
