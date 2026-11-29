@@ -1,26 +1,19 @@
-// src/config/database.js
 // Conexão com o MongoDB.
-//
-// MongoClient: objeto do driver oficial que representa a conexão com o servidor MongoDB.
-// Ele mantém um pool de conexões internamente, por isso é criado UMA vez, na inicialização,
-// e reutilizado por todas as requisições. Abrir uma conexão a cada requisição seria lento
-// e desperdiçaria recursos do servidor.
-//
-// ObjectId: tipo de identificador que o MongoDB gera automaticamente para cada documento
-// (campo `_id`). É um valor de 24 caracteres hexadecimais, como "65f1c2a9e4b0a1b2c3d4e5f6".
-// Como ele não é um número sequencial, o service converte `_id` em `id` (string) antes de
-// devolver os dados para a API.
-import { MongoClient } from 'mongodb';
+// MongoClient mantém um pool de conexões, então é criado UMA vez na inicialização
+// e reutilizado por todas as requisições.
+const { MongoClient } = require("mongodb");
 
-let client;
-let db;
+let client = null;
+let db = null;
 
-export async function conectar() {
+async function conectar() {
+  if (db) return db;
+
   const uri = process.env.MONGODB_URI;
   const nomeDoBanco = process.env.MONGODB_DB_NAME;
 
   if (!uri || !nomeDoBanco) {
-    throw new Error('Defina MONGODB_URI e MONGODB_DB_NAME no arquivo .env.');
+    throw new Error("Defina MONGODB_URI e MONGODB_DB_NAME no arquivo .env.");
   }
 
   client = new MongoClient(uri);
@@ -29,13 +22,18 @@ export async function conectar() {
   return db;
 }
 
-// Retorna o banco conectado. Os models usam esta função para acessar as coleções.
-export function obterBanco() {
+// Usado pelos models para acessar as coleções.
+function obterBanco() {
+  if (!db) {
+    throw new Error("Banco não conectado. Chame conectar() antes.");
+  }
   return db;
 }
 
-export async function desconectar() {
-  if (client) {
-    await client.close();
-  }
+async function desconectar() {
+  if (client) await client.close();
+  client = null;
+  db = null;
 }
+
+module.exports = { conectar, obterBanco, desconectar };
