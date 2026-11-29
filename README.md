@@ -3,12 +3,6 @@
 API REST para gerenciar o acervo, os leitores e os empréstimos de uma biblioteca. Foi desenvolvida com Node.js, Express 5 e MongoDB, seguindo a arquitetura MVC em camadas: **routes → controllers → services → models**.
 
 As regras de negócio ficam nos services: limite de empréstimos por leitor, prazo de devolução, redução de prazo para quem devolveu com atraso e bloqueio automático de leitores com atraso prolongado.
-
-## Integrantes
-
-- Nome do aluno 1
-- Nome do aluno 2
-
 ## Tecnologias
 
 - Node.js
