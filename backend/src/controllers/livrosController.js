@@ -1,52 +1,36 @@
-const livros = [];
-function listarLivros(req, res) {
-res.json(livros);}
+const livrosService = require("../services/livrosService");
 
-function buscarLivro(req, res) {
-const id = Number(req.params.id);
-const livro = livros.find((livro) => livro.id === id);
+async function listarLivros(req, res) {
+  res.json(await livrosService.listarLivros());
+}
 
-if (!livro) {
+async function buscarLivro(req, res) {
+  const livro = await livrosService.buscarLivro(req.params.id);
+  if (!livro) return res.status(404).json({ mensagem: "Livro não encontrado" });
+  res.json(livro);
+}
 
-return res.status(404).json({ mensagem: "Livro não encontrado" });}
-res.json(livro);}
+async function cadastrarLivro(req, res) {
+  const livro = await livrosService.cadastrarLivro(req.body ?? {});
+  res.status(201).json(livro);
+}
 
-function cadastrarLivro(req, res) {
-const novoLivro = {
-id: livros.length + 1,
-titulo: req.body.titulo,
-autor: req.body.autor};
+async function editarLivro(req, res) {
+  const livro = await livrosService.editarLivro(req.params.id, req.body ?? {});
+  if (!livro) return res.status(404).json({ mensagem: "Livro não encontrado" });
+  res.json(livro);
+}
 
-livros.push(novoLivro);
-res.status(201).json(novoLivro);}
-
-function editarLivro(req, res) {
-const id = Number(req.params.id);
-const livro = livros.find((livro) => livro.id === id);
-  
-if (!livro) {
-
-return res.status(404).json({ mensagem: "Livro não encontrado" });}
-
-livro.titulo = req.body.titulo;
-livro.autor = req.body.autor;
-res.json(livro);}
-
-function excluirLivro(req, res) {
-const id = Number(req.params.id);
-const indice = livros.findIndex((livro) => livro.id === id);
-
-if (indice === -1) {
-return res.status(404).json({ mensagem: "Livro não encontrado" });}
-
-livros.splice(indice, 1);
-res.json({ mensagem: "Livro excluído com sucesso" });}
+async function excluirLivro(req, res) {
+  const removido = await livrosService.excluirLivro(req.params.id);
+  if (!removido) return res.status(404).json({ mensagem: "Livro não encontrado" });
+  res.json({ mensagem: "Livro excluído com sucesso" });
+}
 
 module.exports = {
-livros,
-listarLivros,
-cadastrarLivro,
-buscarLivro,
-editarLivro,
-excluirLivro
+  listarLivros,
+  cadastrarLivro,
+  buscarLivro,
+  editarLivro,
+  excluirLivro
 };
