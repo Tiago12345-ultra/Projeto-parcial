@@ -1,38 +1,36 @@
-const leitores = [];
+const leitoresService = require("../services/leitoresService");
 
-function listarLeitores(req, res) {
-  res.json(leitores);
+async function listarLeitores(req, res) {
+  res.json(await leitoresService.listarLeitores());
 }
 
-function cadastrarLeitor(req, res) {
-  const novoLeitor = {
-    id: leitores.length + 1,
-    nome: req.body.nome,
-    email: req.body.email,
-    bloqueado: false
-  };
-
-  leitores.push(novoLeitor);
-
-  res.status(201).json(novoLeitor);
+async function cadastrarLeitor(req, res) {
+  const leitor = await leitoresService.cadastrarLeitor(req.body ?? {});
+  res.status(201).json(leitor);
 }
 
-function buscarLeitor(req, res) {
-  const id = Number(req.params.id);
-
-  const leitor = leitores.find((leitor) => leitor.id === id);
-
-  if (!leitor) {
-    return res.status(404).json({ mensagem: "Leitor não encontrado" });
-  }
-
+async function buscarLeitor(req, res) {
+  const leitor = await leitoresService.buscarLeitor(req.params.id);
+  if (!leitor) return res.status(404).json({ mensagem: "Leitor não encontrado" });
   res.json(leitor);
 }
 
+async function editarLeitor(req, res) {
+  const leitor = await leitoresService.editarLeitor(req.params.id, req.body ?? {});
+  if (!leitor) return res.status(404).json({ mensagem: "Leitor não encontrado" });
+  res.json(leitor);
+}
+
+async function excluirLeitor(req, res) {
+  const removido = await leitoresService.excluirLeitor(req.params.id);
+  if (!removido) return res.status(404).json({ mensagem: "Leitor não encontrado" });
+  res.json({ mensagem: "Leitor excluído com sucesso" });
+}
+
 module.exports = {
-  leitores,
   listarLeitores,
   cadastrarLeitor,
-  buscarLeitor
+  buscarLeitor,
+  editarLeitor,
+  excluirLeitor
 };
-

@@ -13,4 +13,29 @@ async function cadastrarLeitor({ nome, email }) {
   return formatar(await leitoresModel.inserir({ nome, email, bloqueado: false }));
 }
 
-module.exports = { listarLeitores, buscarLeitor, cadastrarLeitor };
+// Atualização parcial. "bloqueado" não é editável por aqui: o bloqueio
+// é controlado pelas regras de empréstimo.
+async function editarLeitor(id, dados = {}) {
+  const campos = {};
+
+  if (dados.nome !== undefined) campos.nome = dados.nome;
+  if (dados.email !== undefined) campos.email = dados.email;
+
+  if (Object.keys(campos).length === 0) {
+    return buscarLeitor(id);
+  }
+
+  return formatar(await leitoresModel.atualizar(id, campos));
+}
+
+async function excluirLeitor(id) {
+  return leitoresModel.remover(id);
+}
+
+module.exports = {
+  listarLeitores,
+  buscarLeitor,
+  cadastrarLeitor,
+  editarLeitor,
+  excluirLeitor
+};
