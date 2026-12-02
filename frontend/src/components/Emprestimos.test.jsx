@@ -33,7 +33,7 @@ vi.mock('../api', () => ({
 
 const livros = [
   {
-    id: 1,
+    id: '1',
     titulo: 'Dom Casmurro',
     autor: 'Machado de Assis'
   }
@@ -41,16 +41,16 @@ const livros = [
 
 const leitores = [
   {
-    id: 1,
+    id: '1',
     nome: 'Leitor de Teste',
     bloqueado: false
   }
 ];
 
 const emprestimoAtivo = {
-  id: 1,
-  leitorId: 1,
-  livroId: 1,
+  id: '1',
+  leitorId: '1',
+  livroId: '1',
   dataEmprestimo: '2026-11-27T12:00:00.000Z',
   dataPrevistaDevolucao: '2026-12-04T12:00:00.000Z',
   dataDevolucao: null
@@ -164,8 +164,8 @@ describe('Testes do módulo de empréstimos', () => {
     expect(apiPost).toHaveBeenCalledWith(
       '/emprestimos',
       {
-        leitorId: 1,
-        livroId: 1
+        leitorId: '1',
+        livroId: '1'
       }
     );
 
@@ -368,7 +368,7 @@ describe('Testes do módulo de empréstimos', () => {
 
     const segundoEmprestimo = {
       ...emprestimoDevolvido,
-      id: 2
+      id: '2'
     };
 
     simularApi(
@@ -671,7 +671,7 @@ describe('Testes do módulo de empréstimos', () => {
     ).toBeInTheDocument();
 
     const novoLivro = {
-      id: 2,
+      id: '2',
       titulo: 'Livro de Sincronização',
       autor: 'Autor de Teste'
     };

@@ -56,8 +56,8 @@ async function cadastrarEmprestimo(event) {
 
   try {
     const novoEmprestimo = await apiPost('/emprestimos', {
-      leitorId: Number(leitorId),
-      livroId: Number(livroId)
+      leitorId: leitorId,
+      livroId: livroId
     });
 
     setEmprestimos((anteriores) => [
@@ -67,7 +67,7 @@ async function cadastrarEmprestimo(event) {
 
 if (
   historicoConsultado &&
-  novoEmprestimo.leitorId === Number(leitorHistoricoId)
+  novoEmprestimo.leitorId === leitorHistoricoId
 ) {
   setHistorico((anteriores) => [
     ...anteriores,
