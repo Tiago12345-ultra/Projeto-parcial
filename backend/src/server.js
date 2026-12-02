@@ -6,7 +6,7 @@ const { conectar } = require("./config/banco");
 
 const app = express();
 
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors());
 app.use(express.json());
 
 const livrosRoutes = require("./routes/livrosRoutes");
@@ -16,19 +16,18 @@ const emprestimosRoutes = require("./routes/emprestimosRoutes");
 app.use("/livros", livrosRoutes);
 app.use("/leitores", leitoresRoutes);
 app.use("/emprestimos", emprestimosRoutes);
-app.use("/api/v1/livros", livrosRoutes);
-app.use("/api/v1/leitores", leitoresRoutes);
-app.use("/api/v1/emprestimos", emprestimosRoutes);
 
 app.get("/", (req, res) => {
   res.json({ mensagem: "API da Biblioteca funcionando!" });
 });
 
 app.use((err, req, res, next) => {
-  const status = err.status ?? 500;
+  const status = err.status || 500;
+
+  if (status === 500) console.error(err);
+
   res.status(status).json({
-    type: err.type ?? "error",
-    message: err.message,
+    mensagem: status === 500 ? "Erro interno do servidor" : err.message
   });
 });
 
