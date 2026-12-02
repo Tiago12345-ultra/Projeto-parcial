@@ -1,94 +1,108 @@
 import { useState } from 'react';
 import { normalizarLivro, validarLivro } from '../utils/livros';
 
-function valoresIniciais(livro) {
-  return normalizarLivro(livro ?? {});
-}
+const CAMPOS_VAZIOS = { titulo: '', autor: '', ano: '', genero: '' };
 
-function FormularioLivro({
-  livroEditando,
-  salvando = false,
-  erroApi = '',
-  onSalvar,
-  onCancelar
-}) {
-  const [livro, setLivro] = useState(() => valoresIniciais(livroEditando));
+function FormularioLivro({ livroEditando, salvando, erroApi, onSalvar, onCancelar }) {
+  const [campos, setCampos] = useState(() =>
+    livroEditando
+      ? {
+          titulo: livroEditando.titulo ?? '',
+          autor: livroEditando.autor ?? '',
+          ano: String(livroEditando.ano ?? ''),
+          genero: livroEditando.genero ?? '',
+        }
+      : CAMPOS_VAZIOS
+  );
   const [erroValidacao, setErroValidacao] = useState('');
 
-  function atualizarCampo(event) {
-    const { name, value } = event.target;
-    setLivro((atual) => ({ ...atual, [name]: value }));
+  const editando = Boolean(livroEditando);
+
+  function atualizarCampo(nome, valor) {
+    setCampos((anteriores) => ({ ...anteriores, [nome]: valor }));
   }
 
-  function enviarFormulario(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    const dados = normalizarLivro(livro);
     try {
+      const dados = normalizarLivro(campos);
       validarLivro(dados);
+      setErroValidacao('');
+
+      const ok = await onSalvar(dados);
+
+      if (ok && !editando) {
+        setCampos(CAMPOS_VAZIOS);
+      }
     } catch (error) {
       setErroValidacao(error.message);
-      return;
     }
-
-    setErroValidacao('');
-    onSalvar(dados);
   }
 
-  const mensagemErro = erroValidacao || erroApi;
-
   return (
-    <form onSubmit={enviarFormulario}>
-      <div>
-        <label htmlFor="tituloLivro">Título</label>
+    <form className="formulario" onSubmit={handleSubmit} noValidate>
+      <h2>{editando ? 'Editar livro' : 'Cadastrar livro'}</h2>
+
+      <div className="campo">
+        <label htmlFor="titulo">Título</label>
         <input
-          id="tituloLivro"
-          name="titulo"
-          value={livro.titulo}
-          onChange={atualizarCampo}
+          id="titulo"
+          value={campos.titulo}
+          onChange={(event) => atualizarCampo('titulo', event.target.value)}
+          placeholder="Ex.: Dom Casmurro"
         />
       </div>
-      <div>
-        <label htmlFor="autorLivro">Autor</label>
+
+      <div className="campo">
+        <label htmlFor="autor">Autor</label>
         <input
-          id="autorLivro"
-          name="autor"
-          value={livro.autor}
-          onChange={atualizarCampo}
+          id="autor"
+          value={campos.autor}
+          onChange={(event) => atualizarCampo('autor', event.target.value)}
+          placeholder="Ex.: Machado de Assis"
         />
       </div>
-      <div>
-        <label htmlFor="anoLivro">Ano</label>
+
+      <div className="campo">
+        <label htmlFor="ano">Ano</label>
         <input
-          id="anoLivro"
-          name="ano"
+          id="ano"
           type="number"
-          value={livro.ano}
-          onChange={atualizarCampo}
+          value={campos.ano}
+          onChange={(event) => atualizarCampo('ano', event.target.value)}
+          placeholder="Ex.: 1899"
         />
       </div>
-      <div>
-        <label htmlFor="generoLivro">Gênero</label>
+
+      <div className="campo">
+        <label htmlFor="genero">Gênero (opcional)</label>
         <input
-          id="generoLivro"
-          name="genero"
-          value={livro.genero}
-          onChange={atualizarCampo}
+          id="genero"
+          value={campos.genero}
+          onChange={(event) => atualizarCampo('genero', event.target.value)}
+          placeholder="Ex.: Romance"
         />
       </div>
-      {mensagemErro && <p role="alert">{mensagemErro}</p>}
-      <button type="submit" disabled={salvando}>
-        {salvando
-          ? 'Salvando...'
-          : livroEditando
-            ? 'Salvar alterações'
-            : 'Cadastrar livro'}
-      </button>
-      {livroEditando && (
-        <button type="button" onClick={onCancelar} disabled={salvando}>
-          Cancelar
+
+      {erroValidacao && <p role="alert" className="mensagem-erro">{erroValidacao}</p>}
+      {erroApi && <p role="alert" className="mensagem-erro">{erroApi}</p>}
+
+      <div className="formulario-acoes">
+        <button type="submit" disabled={salvando}>
+          {salvando
+            ? 'Salvando...'
+            : editando
+              ? 'Salvar alterações'
+              : 'Cadastrar livro'}
         </button>
-      )}
+
+        {editando && (
+          <button type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   );
 }
