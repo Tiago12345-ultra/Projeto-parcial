@@ -1,192 +1,209 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost, apiPut, apiDelete } from './api';
+import BuscaLivros from './components/BuscaLivros';
+import FormularioLivro from './components/FormularioLivro';
+import ListaLivros from './components/ListaLivros';
+import FormularioLeitor from './components/FormularioLeitor';
+import ListaLeitores from './components/ListaLeitores';
 import Emprestimos from './components/Emprestimos';
+import { filtrarLivros } from './utils/livros';
 import './App.css';
 
 function App() {
   const [livros, setLivros] = useState([]);
-  const [titulo, setTitulo] = useState('');
-  const [autor, setAutor] = useState('');
-  const [pesquisa, setPesquisa] = useState('');
+  const [carregandoLivros, setCarregandoLivros] = useState(true);
+  const [erroLivros, setErroLivros] = useState('');
+  const [erroFormularioLivro, setErroFormularioLivro] = useState('');
+  const [sucessoLivro, setSucessoLivro] = useState('');
+  const [salvandoLivro, setSalvandoLivro] = useState(false);
   const [editando, setEditando] = useState(null);
-  const [erro, setErro] = useState('');
-  const [carregando, setCarregando] = useState(true);
-  const [salvando, setSalvando] = useState(false);
+  const [pesquisa, setPesquisa] = useState('');
 
-  async function carregarLivros() {
+  const [leitores, setLeitores] = useState([]);
+  const [carregandoLeitores, setCarregandoLeitores] = useState(true);
+  const [erroLeitores, setErroLeitores] = useState('');
+  const [erroFormularioLeitor, setErroFormularioLeitor] = useState('');
+  const [sucessoLeitor, setSucessoLeitor] = useState('');
+  const [salvandoLeitor, setSalvandoLeitor] = useState(false);
+ useEffect(() => {
+    const controller = new AbortController();
+
+    apiGet('/livros', { signal: controller.signal })
+      .then((dados) => {
+        setLivros(dados);
+        setErroLivros('');
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setErroLivros(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCarregandoLivros(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    apiGet('/leitores', { signal: controller.signal })
+      .then((dados) => {
+        setLeitores(dados);
+        setErroLeitores('');
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setErroLeitores(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCarregandoLeitores(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+ async function salvarLivro(dados) {
+    setSalvandoLivro(true);
+    setErroFormularioLivro('');
+    setSucessoLivro('');
+
     try {
-      const dados = await apiGet('/livros');
-      setLivros(dados);
-    } catch (error) {
-      setErro(error.message);
-    } finally {
-      setCarregando(false);
-    }
-  }
-
-  async function salvarLivro(event) {
-    event.preventDefault();
-
-    if (!titulo.trim() || !autor.trim()) {
-      setErro('Preencha o título e o autor.');
-      return;
-    }
-
-    setSalvando(true);
-    setErro('');
-
-    try {
-      const dados = {
-        titulo: titulo.trim(),
-        autor: autor.trim(),
-      };
-
-      if (editando !== null) {
-        await apiPut(`/livros/${editando}`, dados);
+      if (editando) {
+        const atualizado = await apiPut(`/livros/${editando.id}`, dados);
+        setLivros((anteriores) =>
+          anteriores.map((livro) => (livro.id === editando.id ? atualizado : livro))
+        );
+        setEditando(null);
+        setSucessoLivro('Livro atualizado com sucesso!');
       } else {
-        await apiPost('/livros', dados);
+        const novo = await apiPost('/livros', dados);
+        setLivros((anteriores) => [...anteriores, novo]);
+        setSucessoLivro('Livro cadastrado com sucesso!');
       }
-
-      setTitulo('');
-      setAutor('');
-      setEditando(null);
-      await carregarLivros();
+      return true;
     } catch (error) {
-      setErro(error.message);
+      setErroFormularioLivro(error.message);
+      return false;
     } finally {
-      setSalvando(false);
+      setSalvandoLivro(false);
     }
   }
 
   function iniciarEdicao(livro) {
-    setEditando(livro.id);
-    setTitulo(livro.titulo);
-    setAutor(livro.autor);
-    setErro('');
+    setEditando(livro);
+    setErroFormularioLivro('');
+    setSucessoLivro('');
   }
 
   function cancelarEdicao() {
     setEditando(null);
-    setTitulo('');
-    setAutor('');
-    setErro('');
+    setErroFormularioLivro('');
   }
 
   async function excluirLivro(id) {
-    const confirmar = window.confirm('Deseja realmente excluir este livro?');
+    if (!window.confirm('Deseja realmente excluir este livro?')) return;
 
-    if (!confirmar) return;
-
-    setErro('');
+    setErroLivros('');
+    setSucessoLivro('');
 
     try {
       await apiDelete(`/livros/${id}`);
-      await carregarLivros();
+      setLivros((anteriores) => anteriores.filter((livro) => livro.id !== id));
+      if (editando?.id === id) cancelarEdicao();
     } catch (error) {
-      setErro(error.message);
+      setErroLivros(error.message);
     }
   }
 
-  const livrosFiltrados = livros.filter((livro) =>
-    `${livro.titulo} ${livro.autor}`
-      .toLowerCase()
-      .includes(pesquisa.toLowerCase())
-  );
+  async function cadastrarLeitor(dados) {
+    setSalvandoLeitor(true);
+    setErroFormularioLeitor('');
+    setSucessoLeitor('');
 
- useEffect(() => {
-  apiGet('/livros')
-    .then((dados) => {
-      setLivros(dados);
-    })
-    .catch((error) => {
-      setErro(error.message);
-    })
-    .finally(() => {
-      setCarregando(false);
-    });
-}, []);
+    try {
+      const novo = await apiPost('/leitores', dados);
+      setLeitores((anteriores) => [...anteriores, novo]);
+      setSucessoLeitor('Leitor cadastrado com sucesso!');
+      return true;
+    } catch (error) {
+      setErroFormularioLeitor(error.message);
+      return false;
+    } finally {
+      setSalvandoLeitor(false);
+    }
+  }
+
+  const livrosFiltrados = filtrarLivros(livros, pesquisa);
 
   return (
-    <main style={{ padding: '30px', fontFamily: 'Arial' }}>
-      <h1>Biblioteca</h1>
+    <div className="app">
+      <header className="cabecalho">
+        <h1>Biblioteca</h1>
+        <p>Cadastre livros e leitores, registre empréstimos e devoluções.</p>
+      </header>
 
-      <h2>{editando !== null ? 'Editar livro' : 'Cadastrar livro'}</h2>
+      <section className="bloco" aria-labelledby="titulo-livros">
+        <h2 id="titulo-livros">Livros</h2>
 
-      <form onSubmit={salvarLivro}>
-        <div>
-          <label htmlFor="titulo">Título:</label>
-          <input
-            id="titulo"
-            value={titulo}
-            onChange={(event) => setTitulo(event.target.value)}
-            placeholder="Digite o título"
-          />
+        <div className="conteudo">
+          <section className="regiao regiao-formulario">
+            <FormularioLivro
+              key={editando?.id ?? 'novo'}
+              livroEditando={editando}
+              salvando={salvandoLivro}
+              erroApi={erroFormularioLivro}
+              onSalvar={salvarLivro}
+              onCancelar={cancelarEdicao}
+            />
+            {sucessoLivro && <p role="status" className="mensagem-sucesso">{sucessoLivro}</p>}
+          </section>
+
+          <section className="regiao regiao-lista">
+            <h3>Livros cadastrados</h3>
+
+            <BuscaLivros valor={pesquisa} onChange={setPesquisa} />
+
+            <ListaLivros
+              livros={livrosFiltrados}
+              carregando={carregandoLivros}
+              erro={erroLivros}
+              mensagemVazia={
+                pesquisa.trim() === ''
+                  ? 'Nenhum livro cadastrado.'
+                  : 'Nenhum livro encontrado.'
+              }
+              onEditar={iniciarEdicao}
+              onExcluir={excluirLivro}
+            />
+          </section>
         </div>
+      </section>
 
-        <br />
+      <section className="bloco" aria-labelledby="titulo-leitores">
+        <h2 id="titulo-leitores">Leitores</h2>
 
-        <div>
-          <label htmlFor="autor">Autor:</label>
-          <input
-            id="autor"
-            value={autor}
-            onChange={(event) => setAutor(event.target.value)}
-            placeholder="Digite o autor"
-          />
+        <div className="conteudo">
+          <section className="regiao regiao-formulario">
+            <FormularioLeitor
+              salvando={salvandoLeitor}
+              erroApi={erroFormularioLeitor}
+              onSalvar={cadastrarLeitor}
+            />
+            {sucessoLeitor && <p role="status" className="mensagem-sucesso">{sucessoLeitor}</p>}
+          </section>
+
+          <section className="regiao regiao-lista">
+            <h3>Leitores cadastrados</h3>
+
+            <ListaLeitores
+              leitores={leitores}
+              carregando={carregandoLeitores}
+              erro={erroLeitores}
+            />
+          </section>
         </div>
+      </section>
 
-        <br />
-
-        <button type="submit" disabled={salvando}>
-          {salvando
-            ? 'Salvando...'
-            : editando !== null
-              ? 'Salvar alterações'
-              : 'Cadastrar livro'}
-        </button>
-
-        {editando !== null && (
-          <button type="button" onClick={cancelarEdicao}>
-            Cancelar
-          </button>
-        )}
-      </form>
-
-      {erro && <p>Erro: {erro}</p>}
-
-      <h2>Livros cadastrados</h2>
-
-      <input
-        type="text"
-        placeholder="Pesquisar por título ou autor"
-        value={pesquisa}
-        onChange={(event) => setPesquisa(event.target.value)}
-      />
-
-      {carregando ? (
-        <p>Carregando livros...</p>
-      ) : livrosFiltrados.length === 0 ? (
-        <p>Nenhum livro encontrado.</p>
-      ) : (
-        <ul>
-          {livrosFiltrados.map((livro) => (
-            <li key={livro.id}>
-              <strong>{livro.titulo}</strong> - {livro.autor}{' '}
-              <button onClick={() => iniciarEdicao(livro)}>
-                Editar
-              </button>{' '}
-              <button onClick={() => excluirLivro(livro.id)}>
-                Excluir
-              </button>
-            </li>
-          ))}
-               </ul>
-      )}
-
-      <hr />
-
-      <Emprestimos livros={livros} />
-    </main>
+      <Emprestimos livros={livros} leitores={leitores} />
+    </div>
   );
 }
 
