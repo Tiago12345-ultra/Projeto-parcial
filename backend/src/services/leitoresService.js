@@ -1,5 +1,6 @@
 const leitoresModel = require("../models/leitorModel");
 const { formatar, formatarLista } = require("../utils/formatarDocumento");
+const { ErroAplicacao } = require("../utils/erroAplicacao");
 
 async function listarLeitores() {
   return formatarLista(await leitoresModel.buscarTodas());
@@ -9,12 +10,26 @@ async function buscarLeitor(id) {
   return formatar(await leitoresModel.buscarPorId(id));
 }
 
-async function cadastrarLeitor({ nome, email }) {
-  return formatar(await leitoresModel.inserir({ nome, email, bloqueado: false }));
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Validação do cadastro (POST): nome e e-mail são obrigatórios.
+async function cadastrarLeitor({ nome, email } = {}) {
+  const nomeValido = typeof nome === "string" && nome.trim() !== "";
+  const emailValido = typeof email === "string" && EMAIL_REGEX.test(email.trim());
+
+  if (!nomeValido || !emailValido) {
+    throw new ErroAplicacao("Nome e e-mail válido são obrigatórios", 400);
+  }
+
+  return formatar(
+    await leitoresModel.inserir({
+      nome: nome.trim(),
+      email: email.trim().toLowerCase(),
+      bloqueado: false,
+    })
+  );
 }
 
-// Atualização parcial. "bloqueado" não é editável por aqui: o bloqueio
-// é controlado pelas regras de empréstimo.
 async function editarLeitor(id, dados = {}) {
   const campos = {};
 
