@@ -1,5 +1,6 @@
 const livrosModel = require("../models/livroModel");
 const { formatar, formatarLista } = require("../utils/formatarDocumento");
+const { ErroAplicacao } = require("../utils/erroAplicacao");
 
 const CAMPOS_PERMITIDOS = ["titulo", "autor", "ano", "genero"];
 
@@ -27,7 +28,22 @@ async function buscarLivro(id) {
   return formatar(await livrosModel.buscarPorId(id));
 }
 
-async function cadastrarLivro(dados) {
+function textoPreenchido(valor) {
+  return typeof valor === "string" && valor.trim() !== "";
+}
+function validarNovoLivro({ titulo, autor, ano }) {
+  const anoValido = textoPreenchido(String(ano ?? "")) && Number.isInteger(Number(ano));
+
+  if (!textoPreenchido(titulo) || !textoPreenchido(autor) || !anoValido) {
+    throw new ErroAplicacao(
+      "Título, autor e ano são obrigatórios, e o ano deve ser um número inteiro",
+      400
+    );
+  }
+}
+
+async function cadastrarLivro(dados = {}) {
+  validarNovoLivro(dados);
   return formatar(await livrosModel.inserir(selecionarCampos(dados)));
 }
 
