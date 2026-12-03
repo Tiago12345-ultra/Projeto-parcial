@@ -69,6 +69,14 @@ async function cadastrarEmprestimo({ leitorId, livroId }) {
   const livro = await livrosModel.buscarPorId(livroId);
   if (!livro) throw new ErroAplicacao("Livro não encontrado", 404);
 
+  const livroEmprestado = await emprestimosModel.buscarTodas({
+    livroId,
+    dataDevolucao: null
+  });
+  if (livroEmprestado.length > 0) {
+    throw new ErroAplicacao("Livro já está emprestado", 400);
+  }
+
   if (leitor.bloqueado) throw new ErroAplicacao("Leitor bloqueado", 403);
 
   const ativos = await emprestimosModel.buscarTodas({
@@ -101,13 +109,21 @@ async function cadastrarEmprestimo({ leitorId, livroId }) {
   const dataPrevistaDevolucao = new Date(dataEmprestimo);
   dataPrevistaDevolucao.setDate(dataPrevistaDevolucao.getDate() + prazoDias);
 
-  const novo = await emprestimosModel.inserir({
-    leitorId,
-    livroId,
-    dataEmprestimo: dataEmprestimo.toISOString(),
-    dataPrevistaDevolucao: dataPrevistaDevolucao.toISOString(),
-    dataDevolucao: null
-  });
+  let novo;
+  try {
+    novo = await emprestimosModel.inserir({
+      leitorId,
+      livroId,
+      dataEmprestimo: dataEmprestimo.toISOString(),
+      dataPrevistaDevolucao: dataPrevistaDevolucao.toISOString(),
+      dataDevolucao: null
+    });
+  } catch (erro) {
+    if (erro.code === 11000) {
+      throw new ErroAplicacao("Livro já está emprestado", 400);
+    }
+    throw erro;
+  }
 
   return formatar(novo);
 }
