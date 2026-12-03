@@ -8,7 +8,7 @@ function formatarData(data) {
 }
 
 function mensagemCadastro(status, mensagemPadrao) {
-  if (status === 400) return 'O leitor já possui 3 empréstimos ativos.';
+  if (status === 400) return 'O leitor já possui 3 empréstimos ativos ou o livro já está emprestado.';
   if (status === 403) return 'O leitor está bloqueado e não pode realizar empréstimos.';
   if (status === 404) return 'Leitor ou livro não encontrado.';
   return mensagemPadrao;
