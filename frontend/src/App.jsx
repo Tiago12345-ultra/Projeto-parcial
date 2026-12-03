@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost, apiPut, apiDelete } from './api';
 import BuscaLivros from './components/BuscaLivros';
@@ -25,7 +26,9 @@ function App() {
   const [erroFormularioLeitor, setErroFormularioLeitor] = useState('');
   const [sucessoLeitor, setSucessoLeitor] = useState('');
   const [salvandoLeitor, setSalvandoLeitor] = useState(false);
- useEffect(() => {
+  const [editandoLeitor, setEditandoLeitor] = useState(null);
+
+  useEffect(() => {
     const controller = new AbortController();
 
     apiGet('/livros', { signal: controller.signal })
@@ -34,10 +37,14 @@ function App() {
         setErroLivros('');
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') setErroLivros(error.message);
+        if (error.name !== 'AbortError') {
+          setErroLivros(error.message);
+        }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setCarregandoLivros(false);
+        if (!controller.signal.aborted) {
+          setCarregandoLivros(false);
+        }
       });
 
     return () => controller.abort();
@@ -52,15 +59,20 @@ function App() {
         setErroLeitores('');
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') setErroLeitores(error.message);
+        if (error.name !== 'AbortError') {
+          setErroLeitores(error.message);
+        }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setCarregandoLeitores(false);
+        if (!controller.signal.aborted) {
+          setCarregandoLeitores(false);
+        }
       });
 
     return () => controller.abort();
   }, []);
- async function salvarLivro(dados) {
+
+  async function salvarLivro(dados) {
     setSalvandoLivro(true);
     setErroFormularioLivro('');
     setSucessoLivro('');
@@ -68,16 +80,22 @@ function App() {
     try {
       if (editando) {
         const atualizado = await apiPut(`/livros/${editando.id}`, dados);
+
         setLivros((anteriores) =>
-          anteriores.map((livro) => (livro.id === editando.id ? atualizado : livro))
+          anteriores.map((livro) =>
+            livro.id === editando.id ? atualizado : livro
+          )
         );
+
         setEditando(null);
         setSucessoLivro('Livro atualizado com sucesso!');
       } else {
         const novo = await apiPost('/livros', dados);
+
         setLivros((anteriores) => [...anteriores, novo]);
         setSucessoLivro('Livro cadastrado com sucesso!');
       }
+
       return true;
     } catch (error) {
       setErroFormularioLivro(error.message);
@@ -106,28 +124,100 @@ function App() {
 
     try {
       await apiDelete(`/livros/${id}`);
-      setLivros((anteriores) => anteriores.filter((livro) => livro.id !== id));
-      if (editando?.id === id) cancelarEdicao();
+
+      setLivros((anteriores) =>
+        anteriores.filter((livro) => livro.id !== id)
+      );
+
+      if (editando?.id === id) {
+        cancelarEdicao();
+      }
     } catch (error) {
       setErroLivros(error.message);
     }
   }
 
-  async function cadastrarLeitor(dados) {
-    setSalvandoLeitor(true);
+  async function salvarLeitor(dados) {
     setErroFormularioLeitor('');
     setSucessoLeitor('');
 
+    const nomeExiste = leitores.some(
+      (leitor) =>
+        leitor.id !== editandoLeitor?.id &&
+        leitor.nome.trim().toLowerCase() === dados.nome.trim().toLowerCase()
+    );
+
+    if (nomeExiste) {
+      setErroFormularioLeitor(
+        'Já existe um leitor cadastrado com esse nome.'
+      );
+      return false;
+    }
+
+    setSalvandoLeitor(true);
+
     try {
-      const novo = await apiPost('/leitores', dados);
-      setLeitores((anteriores) => [...anteriores, novo]);
-      setSucessoLeitor('Leitor cadastrado com sucesso!');
+      if (editandoLeitor) {
+        const atualizado = await apiPut(
+          `/leitores/${editandoLeitor.id}`,
+          dados
+        );
+
+        setLeitores((anteriores) =>
+          anteriores.map((leitor) =>
+            leitor.id === editandoLeitor.id ? atualizado : leitor
+          )
+        );
+
+        setEditandoLeitor(null);
+        setSucessoLeitor('Leitor atualizado com sucesso!');
+      } else {
+        const novo = await apiPost('/leitores', dados);
+
+        setLeitores((anteriores) => [...anteriores, novo]);
+        setSucessoLeitor('Leitor cadastrado com sucesso!');
+      }
+
       return true;
     } catch (error) {
       setErroFormularioLeitor(error.message);
       return false;
     } finally {
       setSalvandoLeitor(false);
+    }
+  }
+
+  function iniciarEdicaoLeitor(leitor) {
+    setEditandoLeitor(leitor);
+    setErroFormularioLeitor('');
+    setSucessoLeitor('');
+  }
+
+  function cancelarEdicaoLeitor() {
+    setEditandoLeitor(null);
+    setErroFormularioLeitor('');
+  }
+
+  async function excluirLeitor(id) {
+    if (!window.confirm('Deseja realmente excluir este leitor?')) return;
+
+    setErroLeitores('');
+    setSucessoLeitor('');
+
+    try {
+      await apiDelete(`/leitores/${id}`);
+
+      setLeitores((anteriores) =>
+        anteriores.filter((leitor) => leitor.id !== id)
+      );
+
+      if (editandoLeitor?.id === id) {
+        cancelarEdicaoLeitor();
+      }
+
+      setSucessoLeitor('Leitor excluído com sucesso!');
+    } catch (error) {
+      setErroLeitores(error.message);
     }
   }
 
@@ -153,7 +243,12 @@ function App() {
               onSalvar={salvarLivro}
               onCancelar={cancelarEdicao}
             />
-            {sucessoLivro && <p role="status" className="mensagem-sucesso">{sucessoLivro}</p>}
+
+            {sucessoLivro && (
+              <p role="status" className="mensagem-sucesso">
+                {sucessoLivro}
+              </p>
+            )}
           </section>
 
           <section className="regiao regiao-lista">
@@ -183,11 +278,19 @@ function App() {
         <div className="conteudo">
           <section className="regiao regiao-formulario">
             <FormularioLeitor
+              key={editandoLeitor?.id ?? 'novo-leitor'}
+              leitorEditando={editandoLeitor}
               salvando={salvandoLeitor}
               erroApi={erroFormularioLeitor}
-              onSalvar={cadastrarLeitor}
+              onSalvar={salvarLeitor}
+              onCancelar={cancelarEdicaoLeitor}
             />
-            {sucessoLeitor && <p role="status" className="mensagem-sucesso">{sucessoLeitor}</p>}
+
+            {sucessoLeitor && (
+              <p role="status" className="mensagem-sucesso">
+                {sucessoLeitor}
+              </p>
+            )}
           </section>
 
           <section className="regiao regiao-lista">
@@ -197,6 +300,8 @@ function App() {
               leitores={leitores}
               carregando={carregandoLeitores}
               erro={erroLeitores}
+              onEditar={iniciarEdicaoLeitor}
+              onExcluir={excluirLeitor}
             />
           </section>
         </div>

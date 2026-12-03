@@ -1,4 +1,5 @@
-function ListaLeitores({ leitores, carregando, erro }) {
+
+function ListaLeitores({ leitores, carregando, erro, onEditar, onExcluir }) {
   if (carregando) {
     return <p>Carregando leitores...</p>;
   }
@@ -23,10 +24,36 @@ function ListaLeitores({ leitores, carregando, erro }) {
             <strong>{leitor.nome}</strong>
             <br />
             <span className="texto-secundario">{leitor.email}</span>
+            <br />
+            <span
+              className={
+                leitor.bloqueado
+                  ? 'situacao situacao-bloqueado'
+                  : 'situacao situacao-ativo'
+              }
+            >
+              {leitor.bloqueado ? 'Bloqueado' : 'Em dia'}
+            </span>
           </div>
-          <span className={leitor.bloqueado ? 'situacao situacao-bloqueado' : 'situacao situacao-ativo'}>
-            {leitor.bloqueado ? 'Bloqueado' : 'Em dia'}
-          </span>
+
+          <div className="acoes-leitor">
+            <button
+              type="button"
+              onClick={() => onEditar(leitor)}
+              aria-label={`Editar leitor ${leitor.nome}`}
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              className="botao-excluir"
+              onClick={() => onExcluir(leitor.id)}
+              aria-label={`Excluir leitor ${leitor.nome}`}
+            >
+              Excluir
+            </button>
+          </div>
         </li>
       ))}
     </ul>

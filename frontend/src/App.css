@@ -1,3 +1,4 @@
+
 /* Estrutura principal */
 .app {
   width: min(1200px, calc(100% - 40px));
@@ -10,7 +11,7 @@
 .cabecalho {
   padding: 30px;
   margin-bottom: 25px;
-  background: #2855a6;
+  background: #4aa6db;
   color: white;
   border-radius: 12px;
 }
@@ -60,6 +61,112 @@
   font-size: 18px;
 }
 
+/* Formulários */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  background: #f8faff;
+  border: 1px solid #e1e7f0;
+  border-radius: 10px;
+}
+
+.formulario h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  color: #263b5b;
+}
+
+/* Campos */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #43536b;
+}
+
+.campo input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d5deeb;
+  border-radius: 7px;
+  background: white;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: #3672bd;
+  box-shadow: 0 0 0 3px rgba(54, 114, 189, 0.12);
+}
+
+.campo input::placeholder {
+  color: #a0aaba;
+}
+
+/* Botões dos formulários */
+.formulario-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.formulario-acoes button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 7px;
+  background: #2855a6;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.formulario-acoes button:hover:not(:disabled) {
+  background: #1e3f7d;
+}
+
+.formulario-acoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.formulario-acoes button[type="button"] {
+  background: #e4eaf2;
+  color: #43536b;
+}
+
+.formulario-acoes button[type="button"]:hover {
+  background: #d3dce9;
+}
+
+/* Mensagens */
+.mensagem-erro {
+  color: #b52f40;
+  background: #fff0f1;
+  border: 1px solid #f3cbd0;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 13px;
+}
+
+.mensagem-sucesso {
+  color: #16734f;
+  background: #eaf8f0;
+  border: 1px solid #c9ead7;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 13px;
+}
+
 /* Responsividade */
 @media (max-width: 800px) {
   .conteudo {
@@ -82,6 +189,10 @@
   }
 
   .bloco {
+    padding: 17px;
+  }
+
+  .formulario {
     padding: 17px;
   }
 }

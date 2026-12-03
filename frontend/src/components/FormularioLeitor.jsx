@@ -1,10 +1,22 @@
+
 import { useState } from 'react';
 import { normalizarLeitor, validarLeitor } from '../utils/leitores';
 
 const CAMPOS_VAZIOS = { nome: '', email: '' };
 
-function FormularioLeitor({ salvando, erroApi, onSalvar }) {
-  const [campos, setCampos] = useState(CAMPOS_VAZIOS);
+function FormularioLeitor({
+  leitorEditando,
+  salvando,
+  erroApi,
+  onSalvar,
+  onCancelar,
+}) {
+  const [campos, setCampos] = useState(
+    leitorEditando
+      ? { nome: leitorEditando.nome, email: leitorEditando.email }
+      : CAMPOS_VAZIOS
+  );
+
   const [erroValidacao, setErroValidacao] = useState('');
 
   function atualizarCampo(nome, valor) {
@@ -13,21 +25,31 @@ function FormularioLeitor({ salvando, erroApi, onSalvar }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     try {
       const dados = normalizarLeitor(campos);
       validarLeitor(dados);
       setErroValidacao('');
 
       const ok = await onSalvar(dados);
-      if (ok) setCampos(CAMPOS_VAZIOS);
+
+      if (ok) {
+        setCampos(CAMPOS_VAZIOS);
+      }
     } catch (error) {
       setErroValidacao(error.message);
     }
   }
 
+  function cancelar() {
+    setCampos(CAMPOS_VAZIOS);
+    setErroValidacao('');
+    onCancelar();
+  }
+
   return (
     <form className="formulario" onSubmit={handleSubmit} noValidate>
-      <h2>Cadastrar leitor</h2>
+      <h2>{leitorEditando ? 'Editar leitor' : 'Cadastrar leitor'}</h2>
 
       <div className="campo">
         <label htmlFor="nomeLeitor">Nome</label>
@@ -50,13 +72,36 @@ function FormularioLeitor({ salvando, erroApi, onSalvar }) {
         />
       </div>
 
-      {erroValidacao && <p role="alert" className="mensagem-erro">{erroValidacao}</p>}
-      {erroApi && <p role="alert" className="mensagem-erro">{erroApi}</p>}
+      {erroValidacao && (
+        <p role="alert" className="mensagem-erro">
+          {erroValidacao}
+        </p>
+      )}
+
+      {erroApi && (
+        <p role="alert" className="mensagem-erro">
+          {erroApi}
+        </p>
+      )}
 
       <div className="formulario-acoes">
         <button type="submit" disabled={salvando}>
-          {salvando ? 'Salvando...' : 'Cadastrar leitor'}
+          {salvando
+            ? 'Salvando...'
+            : leitorEditando
+              ? 'Salvar alterações'
+              : 'Cadastrar leitor'}
         </button>
+
+        {leitorEditando && (
+          <button
+            type="button"
+            onClick={cancelar}
+            disabled={salvando}
+          >
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   );

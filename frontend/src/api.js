@@ -1,7 +1,9 @@
+
 // Helper único de comunicação com a API.
 // Nenhum outro arquivo do front deve chamar fetch diretamente.
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+const BASE_URL =
+  `${(import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/api/v1`;
 
 const MENSAGENS_STATUS = {
   400: 'Os dados enviados são inválidos.',
@@ -11,15 +13,16 @@ const MENSAGENS_STATUS = {
 };
 
 export class ApiError extends Error {
-  constructor(message, status, detalhe = null) {
+  constructor(message, status, detalhe = null, tipo = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.detalhe = detalhe;
+    this.tipo = tipo;
   }
 }
 
-// Converte o status HTTP em uma mensagem amigável (função pura).
+// Converte o status HTTP em uma mensagem amigável.
 export function mensagemPorStatus(status) {
   return MENSAGENS_STATUS[status] ?? `Erro na requisição (status ${status}).`;
 }
@@ -42,8 +45,8 @@ async function requisicao(caminho, opcoes = {}) {
   try {
     resposta = await fetch(`${BASE_URL}${caminho}`, config);
   } catch (error) {
-    // Cancelamento via AbortController não é erro de conexão.
     if (error.name === 'AbortError') throw error;
+
     throw new ApiError(
       'Não foi possível conectar à API. Verifique se o servidor está rodando.',
       0
@@ -51,19 +54,32 @@ async function requisicao(caminho, opcoes = {}) {
   }
 
   if (!resposta.ok) {
-    let detalhe = null;
+    let corpo = null;
+
     try {
-      const corpo = await resposta.json();
-      detalhe = corpo?.mensagem ?? null;
+      corpo = await resposta.json();
     } catch {
-      detalhe = null;
+      corpo = null;
     }
-    throw new ApiError(mensagemPorStatus(resposta.status), resposta.status, detalhe);
+
+    throw new ApiError(
+      mensagemPorStatus(resposta.status),
+      resposta.status,
+      corpo?.message ?? null,
+      corpo?.type ?? null
+    );
   }
 
   if (resposta.status === 204) return null;
 
-  return resposta.json();
+  const corpo = await resposta.json();
+
+  // Extrai os dados do padrão { data, meta }.
+  if (corpo && Object.prototype.hasOwnProperty.call(corpo, 'data')) {
+    return corpo.data;
+  }
+
+  return corpo;
 }
 
 export const apiGet = (caminho, opcoes = {}) =>

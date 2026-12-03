@@ -1,17 +1,34 @@
 const emprestimosService = require("../services/emprestimosService");
 
 async function listarEmprestimos(req, res) {
-  res.json(await emprestimosService.listarEmprestimos());
+  const emprestimos = await emprestimosService.listarEmprestimos();
+
+  res.json({
+    data: emprestimos,
+    meta: { total: emprestimos.length }
+  });
 }
 
 async function listarHistoricoLeitor(req, res) {
-  res.json(await emprestimosService.listarHistoricoLeitor(req.params.id));
+  const historico = await emprestimosService.listarHistoricoLeitor(
+    req.params.id
+  );
+
+  res.json({
+    data: historico,
+    meta: { total: historico.length }
+  });
 }
 
 async function cadastrarEmprestimo(req, res) {
   const { leitorId, livroId } = req.body ?? {};
-  const emprestimo = await emprestimosService.cadastrarEmprestimo({ leitorId, livroId });
-  res.status(201).json(emprestimo);
+
+  const emprestimo = await emprestimosService.cadastrarEmprestimo({
+    leitorId,
+    livroId
+  });
+
+  res.status(201).json({ data: emprestimo });
 }
 
 async function devolverEmprestimo(req, res) {
@@ -19,7 +36,8 @@ async function devolverEmprestimo(req, res) {
     req.params.id,
     req.body?.dataDevolucao
   );
-  res.json(emprestimo);
+
+  res.json({ data: emprestimo });
 }
 
 module.exports = {
