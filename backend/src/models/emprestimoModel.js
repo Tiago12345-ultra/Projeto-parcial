@@ -32,4 +32,22 @@ async function remover(id) {
   return resultado.deletedCount === 1;
 }
 
-module.exports = { inserir, buscarTodas, buscarPorId, atualizar, remover };
+async function criarIndices() {
+  await colecao().createIndex(
+    { livroId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { dataDevolucao: null },
+      name: "livro_emprestado_unico"
+    }
+  );
+}
+
+module.exports = {
+  inserir,
+  buscarTodas,
+  buscarPorId,
+  atualizar,
+  remover,
+  criarIndices
+};
