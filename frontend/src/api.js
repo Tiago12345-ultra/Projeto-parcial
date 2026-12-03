@@ -54,7 +54,7 @@ async function requisicao(caminho, opcoes = {}) {
   }
 
   if (!resposta.ok) {
-    let corpo = null;
+    let corpo;
 
     try {
       corpo = await resposta.json();

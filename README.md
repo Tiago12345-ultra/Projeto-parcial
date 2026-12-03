@@ -114,40 +114,57 @@ A API utiliza Express para receber as requisições e MongoDB para armazenar os 
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/livros` | Lista os livros |
-| POST | `/livros` | Cadastra um livro |
-| GET | `/livros/:id` | Busca um livro |
-| PUT | `/livros/:id` | Atualiza um livro |
-| DELETE | `/livros/:id` | Exclui um livro |
+| GET | `/api/v1/livros` | Lista os livros |
+| POST | `/api/v1/livros` | Cadastra um livro |
+| GET | `/api/v1/livros/:id` | Busca um livro |
+| PUT | `/api/v1/livros/:id` | Atualiza um livro |
+| DELETE | `/api/v1/livros/:id` | Exclui um livro |
 
 ### Rotas de leitores
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/leitores` | Lista os leitores |
-| POST | `/leitores` | Cadastra um leitor |
-| GET | `/leitores/:id` | Busca um leitor |
-| PUT | `/leitores/:id` | Atualiza um leitor |
-| DELETE | `/leitores/:id` | Exclui um leitor |
+| GET | `/api/v1/leitores` | Lista os leitores |
+| POST | `/api/v1/leitores` | Cadastra um leitor |
+| GET | `/api/v1/leitores/:id` | Busca um leitor |
+| PUT | `/api/v1/leitores/:id` | Atualiza um leitor |
+| DELETE | `/api/v1/leitores/:id` | Exclui um leitor |
 
 ### Rotas de empréstimos
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/emprestimos` | Lista os empréstimos |
-| GET | `/emprestimos/leitor/:id` | Lista empréstimos de um leitor |
-| POST | `/emprestimos` | Registra um empréstimo |
-| PUT | `/emprestimos/:id/devolucao` | Registra uma devolução |
+| GET | `/api/v1/emprestimos` | Lista os empréstimos |
+| GET | `/api/v1/emprestimos/leitor/:id` | Lista empréstimos de um leitor |
+| POST | `/api/v1/emprestimos` | Registra um empréstimo |
+| PUT | `/api/v1/emprestimos/:id/devolucao` | Registra uma devolução |
 
 ### Exemplo de resposta JSON
 
-A rota `GET /livros` retorna os livros cadastrados. Para obter uma resposta real, execute a API e utilize:
+A rota `GET /api/v1/livros` retorna os livros cadastrados. Para obter uma resposta real, execute a API e utilize:
 
 ```bash
-curl http://localhost:3000/livros
+curl http://localhost:3000/api/v1/livros
 ```
 
-Cole aqui o JSON retornado pela API.
+Exemplo real retornado pela API após o cadastro de um livro:
+
+```json
+{
+  "data": [
+    {
+      "id": "6b10efd4c1c807accae23fa0",
+      "titulo": "dom casmurro",
+      "autor": "machado de assis",
+      "ano": 1899,
+      "genero": "romance"
+    }
+  ],
+  "meta": {
+    "total": 1
+  }
+}
+```
 
 ## MongoDB e documentos
 
@@ -158,6 +175,8 @@ Diferentemente de um banco SQL, que organiza os dados em tabelas com linhas e co
 No MongoDB, cada documento possui um campo `_id`, que identifica aquele registro. Normalmente, esse identificador é um ObjectId, representado por uma sequência hexadecimal de 24 caracteres. Já em bancos SQL, é comum utilizar identificadores numéricos, como `1`, `2` e `3`.
 
 Neste projeto, o backend converte o `_id` do MongoDB para uma propriedade `id` em formato de texto antes de enviar os dados ao frontend.
+
+No exemplo apresentado, o identificador do livro possui 24 caracteres hexadecimais, pois foi gerado pelo MongoDB. Diferentemente dos identificadores numéricos utilizados pelo JSONPlaceholder, esse identificador é enviado ao frontend como uma string.
 
 ## Testes
 
