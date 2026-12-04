@@ -1,7 +1,3 @@
-
-// Helper único de comunicação com a API.
-// Nenhum outro arquivo do front deve chamar fetch diretamente.
-
 const BASE_URL =
   `${(import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/api/v1`;
 
@@ -21,8 +17,6 @@ export class ApiError extends Error {
     this.tipo = tipo;
   }
 }
-
-// Converte o status HTTP em uma mensagem amigável.
 export function mensagemPorStatus(status) {
   return MENSAGENS_STATUS[status] ?? `Erro na requisição (status ${status}).`;
 }
@@ -73,8 +67,6 @@ async function requisicao(caminho, opcoes = {}) {
   if (resposta.status === 204) return null;
 
   const corpo = await resposta.json();
-
-  // Extrai os dados do padrão { data, meta }.
   if (corpo && Object.prototype.hasOwnProperty.call(corpo, 'data')) {
     return corpo.data;
   }
