@@ -12,7 +12,6 @@ async function buscarLeitor(id) {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Validação do cadastro (POST): nome e e-mail são obrigatórios.
 async function cadastrarLeitor({ nome, email } = {}) {
   const nomeValido = typeof nome === "string" && nome.trim() !== "";
   const emailValido = typeof email === "string" && EMAIL_REGEX.test(email.trim());
